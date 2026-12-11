@@ -25,6 +25,15 @@ app.get("/", (req, res) => {
   res.json({ message: "Welcome to auto parts application." });
 });
 
+require("./app/routes/category.routes.js")(app);
+require("./app/routes/part.routes.js")(app);
+require("./app/routes/priceList.routes.js")(app);
+require("./app/routes/priceItem.routes.js")(app);
+require("./app/routes/sale.routes.js")(app);
+require("./app/routes/saleItem.routes.js")(app);
+require("./app/routes/customer.routes.js")(app);
+require("./app/routes/employee.routes.js")(app);
+
 const PORT = process.env.NODE_DOCKER_PORT || 8080;
 app.listen(PORT, () => {
   console.log(`Server is running on port ${PORT}.`);
