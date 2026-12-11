@@ -1,6 +1,7 @@
 ﻿const db = require("../models");
 const Category = db.category;
 const Op = db.Sequelize.Op;
+const { QueryTypes } = require('sequelize');
 
 // 1. Создать новую категорию
 exports.create = (req, res) => {
@@ -128,4 +129,17 @@ exports.deleteAll = (req, res) => {
         message: err.message || "Ошибка при удалении всех категорий."
       });
     });
+};
+
+
+// Получить список категорий с количеством запчастей в каждой
+exports.getCategoriesWithPartCount = (req, res) => {
+  db.sequelize.query(
+    `SELECT c.name, COUNT(p.id) as parts_count 
+     FROM categories c 
+     LEFT JOIN parts p ON c.id = p.category_id 
+     GROUP BY c.id, c.name`,
+    { type: QueryTypes.SELECT }
+  ).then(result => res.send(result))
+   .catch(err => res.status(500).send({ message: err.message }));
 };

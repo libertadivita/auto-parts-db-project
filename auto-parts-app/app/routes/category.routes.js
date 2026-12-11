@@ -8,6 +8,8 @@
   // Получить все категории
   router.get("/", categories.findAll);
 
+  router.get("/stats", categories.getCategoriesWithPartCount);
+
   // Получить категорию по id
   router.get("/:id", categories.findOne);
 

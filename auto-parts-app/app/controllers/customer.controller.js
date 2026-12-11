@@ -1,6 +1,7 @@
 ﻿const db = require("../models");
 const Customer = db.customer;
 const Op = db.Sequelize.Op;
+const { QueryTypes } = require('sequelize');
 
 exports.create = (req, res) => {
   Customer.create(req.body)
@@ -45,4 +46,19 @@ exports.deleteAll = (req, res) => {
   Customer.destroy({ where: {}, truncate: false })
     .then(nums => res.send({ message: `Удалено ${nums} записей.` }))
     .catch(err => res.status(500).send({ message: err.message }));
+};
+
+
+// Получить список запчастей, купленных конкретным покупателем
+exports.getPartsByCustomer = (req, res) => {
+  const id = req.params.id;
+  db.sequelize.query(
+    `SELECT DISTINCT p.name, p.article 
+     FROM parts p 
+     JOIN sale_items si ON p.id = si.part_id 
+     JOIN sales s ON s.id = si.sale_id 
+     WHERE s.customer_id = :custId`,
+    { replacements: { custId: id }, type: QueryTypes.SELECT }
+  ).then(result => res.send(result))
+   .catch(err => res.status(500).send({ message: err.message }));
 };

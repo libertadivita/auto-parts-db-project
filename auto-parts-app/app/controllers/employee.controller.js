@@ -1,6 +1,7 @@
 ﻿const db = require("../models");
 const Employee = db.employee;
 const Op = db.Sequelize.Op;
+const { QueryTypes } = require('sequelize');
 
 exports.create = (req, res) => {
   Employee.create(req.body)
@@ -45,4 +46,16 @@ exports.deleteAll = (req, res) => {
   Employee.destroy({ where: {}, truncate: false })
     .then(nums => res.send({ message: `Удалено ${nums} записей.` }))
     .catch(err => res.status(500).send({ message: err.message }));
+};
+
+
+// Получить статистику продаж конкретного сотрудника
+exports.getTotalSalesByEmployee = (req, res) => {
+  const id = req.params.id;
+  db.sequelize.query(
+    `SELECT SUM(total_sum) as total_revenue, COUNT(id) as sales_count 
+     FROM sales WHERE employee_id = :empId`,
+    { replacements: { empId: id }, type: QueryTypes.SELECT }
+  ).then(result => res.send(result[0]))
+   .catch(err => res.status(500).send({ message: err.message }));
 };
