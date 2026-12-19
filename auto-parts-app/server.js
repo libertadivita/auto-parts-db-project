@@ -2,6 +2,8 @@
 const express = require("express");
 const cors = require("cors");
 const app = express();
+const swaggerUi = require('swagger-ui-express');
+const swaggerJsdoc = require('swagger-jsdoc');
 
 var corsOptions = {
   origin: "http://localhost:8081"
@@ -38,3 +40,24 @@ const PORT = process.env.NODE_DOCKER_PORT || 8080;
 app.listen(PORT, () => {
   console.log(`Server is running on port ${PORT}.`);
 });
+
+// Swagger setup
+const swaggerOptions = {
+  swaggerDefinition: {
+    openapi: '3.0.0',
+    info: {
+      title: 'Auto Parts DB API',
+      version: '1.0.0',
+      description: 'API документация для проекта «Магазин автозапчастей»',
+    },
+    servers: [
+      {
+        url: `http://localhost:6868`,
+      },
+    ],
+  },
+  apis: ['./app/routes/*.routes.js'],
+};
+
+const swaggerDocs = swaggerJsdoc(swaggerOptions);
+app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerDocs));
